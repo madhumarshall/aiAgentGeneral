@@ -17,6 +17,8 @@ from forgeai.logging.redaction import register_secret
 ENV_VARS = {
     "openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "kimi": "MOONSHOT_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY", "gemini": "GEMINI_API_KEY", "openrouter": "OPENROUTER_API_KEY",
+    "groq": "GROQ_API_KEY", "sambanova": "SAMBANOVA_API_KEY", "nvidia": "NVIDIA_API_KEY",
+    "cloudflare": "CLOUDFLARE_API_TOKEN",
     "ollama": "OLLAMA_API_KEY", "openai-compatible": "OPENAI_COMPATIBLE_API_KEY",
 }  # fmt: skip
 KEYRING_SERVICE = "forgeai"

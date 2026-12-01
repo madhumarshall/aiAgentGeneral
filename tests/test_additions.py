@@ -4,6 +4,22 @@ from forgeai.memory import MemoryStore
 from forgeai.tools.undo import UndoStore
 
 
+def test_free_tier_providers_registered(monkeypatch):
+    from forgeai.providers import PROVIDER_INFO, build_provider
+
+    for name in ("groq", "sambanova", "nvidia", "gemini", "openrouter"):
+        assert build_provider(name, "k", Settings())._base_url.startswith("https://")
+    monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
+    try:
+        build_provider("cloudflare", "k", Settings())
+        raise AssertionError("expected ProviderError")
+    except Exception as exc:
+        assert "account id" in str(exc)
+    p = build_provider("cloudflare", "k", Settings(base_url="https://api.cloudflare.com/client/v4/accounts/abc/ai/v1"))
+    assert "/accounts/abc/" in p._base_url
+    assert PROVIDER_INFO["groq"]["env"] == "GROQ_API_KEY"
+
+
 def test_memory_add_dedupe_forget(tmp_path):
     m = MemoryStore()
     m.add("prefer pytest", str(tmp_path), "workspace")

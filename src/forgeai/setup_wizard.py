@@ -68,6 +68,12 @@ def run_setup(
     if prov == "openai-compatible":
         url = io.text("Base URL of the OpenAI-compatible endpoint (e.g. https://host/v1)", settings.base_url or "").strip()
         settings.base_url = url or None
+    elif prov == "cloudflare":
+        from forgeai.providers import cloudflare_url
+
+        io.say("Cloudflare: dash.cloudflare.com -> Workers AI -> use the REST API. You need the Account ID and an API token (Workers AI permission).")
+        acct = io.text("Cloudflare Account ID (not a secret)", "").strip()
+        settings.base_url = cloudflare_url(acct) if acct else None
     elif prov == "ollama":
         default = settings.base_url if settings.provider == "ollama" and settings.base_url else "http://localhost:11434/v1"
         io.say("")

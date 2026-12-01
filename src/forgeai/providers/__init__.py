@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 
 from forgeai.config.settings import Settings
@@ -35,6 +36,22 @@ def _custom(key: str | None, s: Settings) -> ModelProvider:
     return OpenAICompatibleProvider("openai-compatible", key, s.base_url)
 
 
+CLOUDFLARE_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1"
+
+
+def cloudflare_url(account_id: str) -> str:
+    return CLOUDFLARE_URL.format(account=account_id.strip())
+
+
+def _cloudflare(key: str | None, s: Settings) -> ModelProvider:
+    # The account id lives in the URL (saved as base_url by setup) or in CLOUDFLARE_ACCOUNT_ID.
+    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    url = s.base_url or (cloudflare_url(account) if account else "")
+    if not url:
+        raise ProviderError("cloudflare needs your account id (run 'forgeai setup' or set CLOUDFLARE_ACCOUNT_ID).", "bad_request")
+    return OpenAICompatibleProvider("cloudflare", key, url)
+
+
 PROVIDERS: dict[str, ProviderFactory] = {
     "openai": lambda key, s: OpenAIProvider(key, base_url=s.base_url),
     "anthropic": lambda key, s: AnthropicProvider(key),
@@ -42,6 +59,10 @@ PROVIDERS: dict[str, ProviderFactory] = {
     "deepseek": _compat("deepseek", "https://api.deepseek.com/v1"),
     "gemini": _compat("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/"),
     "openrouter": _compat("openrouter", "https://openrouter.ai/api/v1"),
+    "groq": _compat("groq", "https://api.groq.com/openai/v1"),
+    "sambanova": _compat("sambanova", "https://api.sambanova.ai/v1"),
+    "nvidia": _compat("nvidia", "https://integrate.api.nvidia.com/v1"),
+    "cloudflare": _cloudflare,
     "ollama": lambda key, s: OpenAICompatibleProvider("ollama", key, s.base_url or OLLAMA_URL),
     "openai-compatible": _custom,
 }
@@ -54,6 +75,10 @@ PROVIDER_INFO: dict[str, dict] = {
     "deepseek": {"label": "DeepSeek (OpenAI-compatible)", "needs_key": True, "env": "DEEPSEEK_API_KEY"},
     "gemini": {"label": "Google Gemini (OpenAI-compatible endpoint)", "needs_key": True, "env": "GEMINI_API_KEY"},
     "openrouter": {"label": "OpenRouter - many vendors, one key", "needs_key": True, "env": "OPENROUTER_API_KEY"},
+    "groq": {"label": "Groq - fast inference, free tier (OpenAI-compatible)", "needs_key": True, "env": "GROQ_API_KEY"},
+    "sambanova": {"label": "SambaNova Cloud - free tier (OpenAI-compatible)", "needs_key": True, "env": "SAMBANOVA_API_KEY"},
+    "nvidia": {"label": "NVIDIA NIM (build.nvidia.com) - free credits (OpenAI-compatible)", "needs_key": True, "env": "NVIDIA_API_KEY"},
+    "cloudflare": {"label": "Cloudflare Workers AI - free daily allowance (needs account id)", "needs_key": True, "env": "CLOUDFLARE_API_TOKEN"},
     "ollama": {"label": "Ollama - local models, no key (server must be running)", "needs_key": False, "env": "OLLAMA_API_KEY"},
     "openai-compatible": {"label": "Other OpenAI-compatible endpoint (you give the URL)", "needs_key": True, "env": "OPENAI_COMPATIBLE_API_KEY"},
 }
