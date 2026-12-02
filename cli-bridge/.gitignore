@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+*.bak
+# generated when you launch from this folder (contain local paths)
+/.mcp.json
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+/.github/
+/.gemini/
+/.claude/
