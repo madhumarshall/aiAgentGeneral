@@ -254,6 +254,12 @@ Requirements and honesty notes:
   `~/.forgeai/mcp.json` or use `forgeai mcp search`. The MCP client is tested against a fake server only.
 - Windows user env vars apply to *new* terminals; ForgeAI also sets them for the current process.
 
+## Use inside Copilot / Claude Code / Gemini / Codex (no API key)
+
+`cli-bridge/` exposes ForgeAI (and CloudForge, if it sits at `../cloud_agent`) as an MCP server plus instructions, so an
+AI CLI you already log into can use the agent's tools and skills. Run `cli-bridge/bridge.sh` for an interactive menu
+(agent, CLI, folder). Lean tool profile and on-demand skills keep token cost low. See `cli-bridge/README.md`.
+
 ## Token saving
 
 - Slash commands (`/tools`, `/mcp`, `/models`...) and the capability menu are local: **zero tokens**.
